@@ -127,88 +127,89 @@ def index():
     )
 
 
-# =========================================
-#   CATEQUIZANDOS CRUD
-# =========================================
+# ========= CATEQUIZANDOS ==========
+
+def cargar_parroquias():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id_parroquia, nombre
+        FROM parroquia
+        WHERE activo = 1
+        ORDER BY nombre
+    """)
+    parroquias = cursor.fetchall()
+    conn.close()
+    return parroquias
+
+
 @app.route("/catequizandos")
 @login_required
 def catequizando_list():
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute(
-        """
-        SELECT id_catequizando, nombres, apellidos, fecha_nac, estado
-        FROM catequizando
-        ORDER BY id_catequizando DESC
-        """
-    )
-    catequizandos = cursor.fetchall()
+    cursor.execute("""
+        SELECT c.id_catequizando,
+               c.nombres,
+               c.apellidos,
+               c.fecha_nac,
+               c.estado,
+               p.nombre AS parroquia_origen
+        FROM catequizando c
+        LEFT JOIN parroquia p ON p.id_parroquia = c.id_parroquia_origen
+        ORDER BY c.id_catequizando DESC
+    """)
+    rows = cursor.fetchall()
     conn.close()
-    return render_template("catequizando_list.html", catequizandos=catequizandos)
+    return render_template("catequizando_list.html", catequizandos=rows)
 
 
 @app.route("/catequizandos/nuevo", methods=["GET", "POST"])
 @login_required
-@role_required("ADMIN", "CATEQUISTA")
 def catequizando_nuevo():
     if request.method == "POST":
         nombres = request.form.get("nombres")
         apellidos = request.form.get("apellidos")
         fecha_nac = request.form.get("fecha_nac")
         sexo = request.form.get("sexo") or None
-        id_parroquia_origen = request.form.get("id_parroquia_origen") or None
+        id_parroquia_origen = request.form.get("id_parroquia_origen")
+        if not id_parroquia_origen:
+            id_parroquia_origen = None
         doc_identidad = request.form.get("doc_identidad") or None
         email_tutor = request.form.get("email_tutor") or None
         telefono_tutor = request.form.get("telefono_tutor") or None
         direccion = request.form.get("direccion") or None
-        estado = request.form.get("estado") or "ACTIVO"
 
         if not nombres or not apellidos or not fecha_nac:
-            flash("Nombres, apellidos y fecha de nacimiento son obligatorios.", "danger")
-            return redirect(url_for("catequizando_nuevo"))
-
-        conn = get_connection()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
+            flash("Nombres, apellidos y fecha de nacimiento son obligatorios.", "warning")
+        else:
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
                 INSERT INTO catequizando
-                (nombres, apellidos, fecha_nac, sexo,
-                 id_parroquia_origen, doc_identidad,
-                 email_tutor, telefono_tutor, direccion, estado)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    nombres,
-                    apellidos,
-                    fecha_nac,
-                    sexo,
-                    id_parroquia_origen,
-                    doc_identidad,
-                    email_tutor,
-                    telefono_tutor,
-                    direccion,
-                    estado,
-                ),
-            )
+                (nombres, apellidos, fecha_nac, sexo, id_parroquia_origen,
+                 doc_identidad, email_tutor, telefono_tutor, direccion)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                nombres, apellidos, fecha_nac, sexo, id_parroquia_origen,
+                doc_identidad, email_tutor, telefono_tutor, direccion
+            ))
             conn.commit()
-            flash("Catequizando registrado correctamente.", "success")
-        except Exception as ex:
-            conn.rollback()
-            flash(f"Error al registrar catequizando: {ex}", "danger")
-        finally:
             conn.close()
+            flash("Catequizando registrado correctamente.", "success")
+            return redirect(url_for("catequizando_list"))
 
-        return redirect(url_for("catequizando_list"))
+    parroquias = cargar_parroquias()
+    return render_template(
+        "catequizando_form.html",
+        catequizando=None,
+        parroquias=parroquias
+    )
 
-    # GET
-    return render_template("catequizando_form.html")
 
-
-@app.route("/catequizandos/<int:id>/editar", methods=["GET", "POST"])
+@app.route("/catequizandos/<int:id_catequizando>/editar", methods=["GET", "POST"])
 @login_required
-@role_required("ADMIN", "CATEQUISTA")
-def catequizando_editar(id):
+def catequizando_editar(id_catequizando):
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -217,92 +218,48 @@ def catequizando_editar(id):
         apellidos = request.form.get("apellidos")
         fecha_nac = request.form.get("fecha_nac")
         sexo = request.form.get("sexo") or None
-        id_parroquia_origen = request.form.get("id_parroquia_origen") or None
+        id_parroquia_origen = request.form.get("id_parroquia_origen")
+        if not id_parroquia_origen:
+            id_parroquia_origen = None
         doc_identidad = request.form.get("doc_identidad") or None
         email_tutor = request.form.get("email_tutor") or None
         telefono_tutor = request.form.get("telefono_tutor") or None
         direccion = request.form.get("direccion") or None
         estado = request.form.get("estado") or "ACTIVO"
 
-        if not nombres or not apellidos or not fecha_nac:
-            flash("Nombres, apellidos y fecha de nacimiento son obligatorios.", "danger")
-            return redirect(url_for("catequizando_editar", id=id))
-
-        try:
-            cursor.execute(
-                """
-                UPDATE catequizando
-                SET nombres = ?, apellidos = ?, fecha_nac = ?, sexo = ?,
-                    id_parroquia_origen = ?, doc_identidad = ?,
-                    email_tutor = ?, telefono_tutor = ?, direccion = ?, estado = ?
-                WHERE id_catequizando = ?
-                """,
-                (
-                    nombres,
-                    apellidos,
-                    fecha_nac,
-                    sexo,
-                    id_parroquia_origen,
-                    doc_identidad,
-                    email_tutor,
-                    telefono_tutor,
-                    direccion,
-                    estado,
-                    id,
-                ),
-            )
-            conn.commit()
-            flash("Catequizando actualizado correctamente.", "success")
-        except Exception as ex:
-            conn.rollback()
-            flash(f"Error al actualizar catequizando: {ex}", "danger")
-        finally:
-            conn.close()
-
+        cursor.execute("""
+            UPDATE catequizando
+            SET nombres = ?, apellidos = ?, fecha_nac = ?, sexo = ?,
+                id_parroquia_origen = ?, doc_identidad = ?, email_tutor = ?,
+                telefono_tutor = ?, direccion = ?, estado = ?
+            WHERE id_catequizando = ?
+        """, (
+            nombres, apellidos, fecha_nac, sexo,
+            id_parroquia_origen, doc_identidad, email_tutor,
+            telefono_tutor, direccion, estado, id_catequizando
+        ))
+        conn.commit()
+        conn.close()
+        flash("Catequizando actualizado correctamente.", "success")
         return redirect(url_for("catequizando_list"))
 
-    # GET: obtener datos
-    cursor.execute(
-        """
+    # GET: cargamos datos para el formulario
+    cursor.execute("""
         SELECT id_catequizando, nombres, apellidos, fecha_nac, sexo,
                id_parroquia_origen, doc_identidad, email_tutor,
                telefono_tutor, direccion, estado
         FROM catequizando
         WHERE id_catequizando = ?
-        """,
-        (id,),
-    )
-    catequizando = cursor.fetchone()
+    """, (id_catequizando,))
+    row = cursor.fetchone()
     conn.close()
 
-    if not catequizando:
-        flash("Catequizando no encontrado.", "warning")
-        return redirect(url_for("catequizando_list"))
-
-    return render_template("catequizando_edit.html", catequizando=catequizando)
-
-
-@app.route("/catequizandos/<int:id>/eliminar")
-@login_required
-@role_required("ADMIN", "CATEQUISTA")
-def catequizando_eliminar(id):
-    conn = get_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("DELETE FROM catequizando WHERE id_catequizando = ?", (id,))
-        conn.commit()
-        flash("Catequizando eliminado.", "info")
-    except Exception as ex:
-        conn.rollback()
-        flash(
-            "No se pudo eliminar el catequizando (puede tener inscripciones asociadas).",
-            "danger",
-        )
-    finally:
-        conn.close()
-
-    return redirect(url_for("catequizando_list"))
-
+    parroquias = cargar_parroquias()
+    return render_template(
+        "catequizando_form.html",
+        catequizando=row,
+        parroquias=parroquias
+    )
 
 # =========================================
 #   PARROQUIAS CRUD (solo ADMIN)
