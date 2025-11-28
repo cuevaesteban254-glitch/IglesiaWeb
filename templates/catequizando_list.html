@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Catequizandos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Catequizandos</h2>
+  <a href="{{ url_for('catequizando_nuevo') }}" class="btn btn-success">+ Nuevo</a>
+</div>
+
+<table class="table table-striped table-hover">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nombres</th>
+      <th>Apellidos</th>
+      <th>Fecha Nac.</th>
+      <th>Estado</th>
+      <th style="width: 180px;">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in catequizandos %}
+    <tr>
+      <td>{{ c.id_catequizando }}</td>
+      <td>{{ c.nombres }}</td>
+      <td>{{ c.apellidos }}</td>
+      <td>{{ c.fecha_nac }}</td>
+      <td>{{ c.estado }}</td>
+      <td>
+        <a href="{{ url_for('catequizando_editar', id=c.id_catequizando) }}"
+           class="btn btn-sm btn-primary">
+          Editar
+        </a>
+        <form action="{{ url_for('catequizando_eliminar', id=c.id_catequizando) }}"
+              method="post" style="display:inline"
+              onsubmit="return confirm('¿Seguro que deseas marcar como INACTIVO a este catequizando?');">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            Inactivar
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if not catequizandos %}
+<p>No hay catequizandos registrados.</p>
+{% endif %}
+{% endblock %}

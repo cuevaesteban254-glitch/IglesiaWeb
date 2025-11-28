@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Editar Parroquia{% endblock %}
+
+{% block content %}
+<h2>Editar Parroquia</h2>
+
+<form method="post" class="mt-3">
+  <div class="mb-3">
+    <label class="form-label">Nombre</label>
+    <input type="text" name="nombre" class="form-control"
+           value="{{ parroquia.nombre }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Zona</label>
+    <input type="text" name="zona" class="form-control"
+           value="{{ parroquia.zona or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Dirección</label>
+    <input type="text" name="direccion" class="form-control"
+           value="{{ parroquia.direccion or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Correo de contacto</label>
+    <input type="email" name="contacto_email" class="form-control"
+           value="{{ parroquia.contacto_email or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Teléfono de contacto</label>
+    <input type="text" name="contacto_telefono" class="form-control"
+           value="{{ parroquia.contacto_telefono or '' }}">
+  </div>
+
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" name="activo" id="activo"
+           {% if parroquia.activo %}checked{% endif %}>
+    <label class="form-check-label" for="activo">
+      Activo
+    </label>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Guardar cambios</button>
+  <a href="{{ url_for('parroquia_list') }}" class="btn btn-secondary ms-2">Cancelar</a>
+</form>
+{% endblock %}

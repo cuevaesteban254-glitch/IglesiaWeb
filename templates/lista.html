@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Catequizados</h1>
+    <a href="{{ url_for('nuevo_catequizado') }}" class="btn btn-primary">+ Nuevo</a>
+</div>
+
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Edad</th>
+            <th>Teléfono</th>
+            <th style="width: 160px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for c in catequizados %}
+        <tr>
+            <td>{{ c.Id }}</td>
+            <td>{{ c.Nombre }}</td>
+            <td>{{ c.Apellido }}</td>
+            <td>{{ c.Edad }}</td>
+            <td>{{ c.Telefono }}</td>
+            <td>
+                <a href="{{ url_for('editar_catequizado', id=c.Id) }}" class="btn btn-sm btn-warning">Editar</a>
+                <form action="{{ url_for('eliminar_catequizado', id=c.Id) }}"
+                      method="post"
+                      style="display:inline-block"
+                      onsubmit="return confirm('¿Seguro que deseas eliminar este registro?');">
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        Eliminar
+                    </button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No hay catequizados registrados.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

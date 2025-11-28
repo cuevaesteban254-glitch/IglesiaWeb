@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Parroquias{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Parroquias</h2>
+  <a href="{{ url_for('parroquia_nueva') }}" class="btn btn-success">+ Nueva parroquia</a>
+</div>
+
+<table class="table table-striped table-hover">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nombre</th>
+      <th>Zona</th>
+      <th>Dirección</th>
+      <th>Email</th>
+      <th>Teléfono</th>
+      <th>Activo</th>
+      <th style="width: 140px;">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in parroquias %}
+    <tr>
+      <td>{{ p.id_parroquia }}</td>
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.zona }}</td>
+      <td>{{ p.direccion }}</td>
+      <td>{{ p.contacto_email }}</td>
+      <td>{{ p.contacto_telefono }}</td>
+      <td>
+        {% if p.activo %}
+          <span class="badge bg-success">Sí</span>
+        {% else %}
+          <span class="badge bg-secondary">No</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('parroquia_editar', id=p.id_parroquia) }}"
+           class="btn btn-sm btn-primary">Editar</a>
+        <a href="{{ url_for('parroquia_eliminar', id=p.id_parroquia) }}"
+           class="btn btn-sm btn-danger"
+           onclick="return confirm('¿Seguro que deseas eliminar esta parroquia?');">
+          Eliminar
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if not parroquias %}
+<p>No hay parroquias registradas.</p>
+{% endif %}
+{% endblock %}

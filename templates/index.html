@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Dashboard – Sistema de Catequesis</h1>
+
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-bg-primary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Catequizandos</h5>
+        <p class="card-text fs-3">{{ total_catequizandos | default(0) }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Catequizandos activos</h5>
+        <p class="card-text fs-3">{{ catequizandos_activos | default(0) }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-secondary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Catequizandos inactivos</h5>
+        <p class="card-text fs-3">{{ catequizandos_inactivos | default(0) }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-warning mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Parroquias</h5>
+        <p class="card-text fs-3">{{ total_parroquias | default(0) }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-bg-info mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Grupos</h5>
+        <p class="card-text fs-3">{{ total_grupos | default(0) }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-dark mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Inscripciones</h5>
+        <p class="card-text fs-3">{{ total_inscripciones | default(0) }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 class="mt-4">Catequizandos por estado</h3>
+<div class="row">
+  <div class="col-md-6">
+    <canvas id="catequizandosChart"></canvas>
+  </div>
+</div>
+
+<script>
+  const ctx = document.getElementById('catequizandosChart');
+
+  const catequizandosChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Activos', 'Inactivos'],
+      datasets: [{
+        label: 'Cantidad',
+        backgroundColor: ['#198754', '#6c757d'],
+        data: [
+          Number("{{ catequizandos_activos | default(0) }}"),
+          Number("{{ catequizandos_inactivos | default(0) }}")
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: { display: false }
+      }
+    }
+  });
+</script>
+
+
+{% endblock %}

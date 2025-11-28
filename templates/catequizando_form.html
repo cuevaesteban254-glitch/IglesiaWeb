@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Catequizando{% endblock %}
+{% block content %}
+<h2>Registrar Catequizando</h2>
+
+<form method="post" class="mt-3">
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Nombres *</label>
+      <input type="text" name="nombres" class="form-control" required>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Apellidos *</label>
+      <input type="text" name="apellidos" class="form-control" required>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Fecha nacimiento *</label>
+      <input type="date" name="fecha_nac" class="form-control" required>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Sexo</label>
+      <select name="sexo" class="form-select">
+        <option value="">-- Seleccione --</option>
+        <option value="M">Masculino</option>
+        <option value="F">Femenino</option>
+      </select>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Parroquia origen</label>
+      <select name="id_parroquia_origen" class="form-select">
+        <option value="">-- Ninguna --</option>
+        {% for p in parroquias %}
+          <option value="{{ p.id_parroquia }}">{{ p.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Documento identidad</label>
+    <input type="text" name="doc_identidad" class="form-control">
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Email tutor</label>
+      <input type="email" name="email_tutor" class="form-control">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Teléfono tutor</label>
+      <input type="text" name="telefono_tutor" class="form-control">
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Dirección</label>
+    <textarea name="direccion" class="form-control" rows="2"></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Guardar</button>
+  <a href="{{ url_for('catequizando_list') }}" class="btn btn-secondary ms-2">Cancelar</a>
+</form>
+{% endblock %}

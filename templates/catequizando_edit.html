@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Editar Catequizando</h2>
+
+    <form method="POST">
+
+        <div class="mb-3">
+            <label>Nombres</label>
+            <input type="text" name="nombres" class="form-control" 
+                   value="{{ catequizando.nombres }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Apellidos</label>
+            <input type="text" name="apellidos" class="form-control" 
+                   value="{{ catequizando.apellidos }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" name="fecha_nac" class="form-control"
+                   value="{{ catequizando.fecha_nac }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Sexo</label>
+            <select name="sexo" class="form-select" required>
+                <option value="M" {% if catequizando.sexo == 'M' %} selected {% endif %}>Masculino</option>
+                <option value="F" {% if catequizando.sexo == 'F' %} selected {% endif %}>Femenino</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>ID Parroquia de Origen</label>
+            <input type="number" name="id_parroquia_origen" class="form-control"
+                   value="{{ catequizando.id_parroquia_origen }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Documento Identidad</label>
+            <input type="text" name="doc_identidad" class="form-control"
+                   value="{{ catequizando.doc_identidad }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Email del Tutor</label>
+            <input type="email" name="email_tutor" class="form-control"
+                   value="{{ catequizando.email_tutor }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Teléfono del Tutor</label>
+            <input type="text" name="telefono_tutor" class="form-control"
+                   value="{{ catequizando.telefono_tutor }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Estado</label>
+            <select name="estado" class="form-select" required>
+                <option value="ACTIVO" {% if catequizando.estado == 'ACTIVO' %} selected {% endif %}>ACTIVO</option>
+                <option value="INACTIVO" {% if catequizando.estado == 'INACTIVO' %} selected {% endif %}>INACTIVO</option>
+            </select>
+        </div>
+
+        <button class="btn btn-primary">Guardar Cambios</button>
+        <a href="{{ url_for('catequizando_list') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
